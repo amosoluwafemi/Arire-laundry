@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}New Order — Arire Laundry{% endblock %}
+{% block page_title %}Create New Order{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-4">Order Details</h6>
+                <form method="POST">
+
+                    <!-- Customer -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Customer <span class="text-danger">*</span></label>
+                        <select name="customer_id" class="form-select" required>
+                            <option value="">-- Select Customer --</option>
+                            {% for c in customers %}
+                                <option value="{{ c.id }}">{{ c.full_name }} — {{ c.phone }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Order Items -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Order Items <span class="text-danger">*</span></label>
+                        <div id="items-container">
+                            <div class="row g-2 mb-2 item-row">
+                                <div class="col-md-5">
+                                    <input type="text" name="item_name[]" class="form-control"
+                                           placeholder="Item (e.g. Shirt)" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="number" name="quantity[]" class="form-control qty"
+                                           placeholder="Qty" min="1" value="1" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="number" name="unit_price[]" class="form-control price"
+                                           placeholder="Unit Price (₦)" min="0" step="0.01" required>
+                                </div>
+                                <div class="col-md-1 d-flex align-items-center">
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-row">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" id="add-item" class="btn btn-sm btn-outline-primary mt-2">
+                            <i class="bi bi-plus me-1"></i> Add Item
+                        </button>
+                    </div>
+
+                    <!-- Total -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Total Amount</label>
+                        <div class="input-group">
+                            <span class="input-group-text">₦</span>
+                            <input type="text" id="total-display" class="form-control fw-bold"
+                                   readonly value="0.00">
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Notes</label>
+                        <textarea name="notes" class="form-control" rows="2"
+                                  placeholder="Any special instructions..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle-fill me-1"></i> Create Order
+                        </button>
+                        <a href="{{ url_for('orders.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function calcTotal() {
+        let total = 0;
+        document.querySelectorAll('.item-row').forEach(row => {
+            const qty   = parseFloat(row.querySelector('.qty').value) || 0;
+            const price = parseFloat(row.querySelector('.price').value) || 0;
+            total += qty * price;
+        });
+        document.getElementById('total-display').value = total.toLocaleString('en-NG', {
+            minimumFractionDigits: 2
+        });
+    }
+
+    document.getElementById('items-container').addEventListener('input', calcTotal);
+
+    document.getElementById('add-item').addEventListener('click', () => {
+        const container = document.getElementById('items-container');
+        const newRow = document.querySelector('.item-row').cloneNode(true);
+        newRow.querySelectorAll('input').forEach(i => i.value = i.placeholder.includes('Qty') ? 1 : '');
+        container.appendChild(newRow);
+    });
+
+    document.getElementById('items-container').addEventListener('click', e => {
+        if (e.target.closest('.remove-row')) {
+            const rows = document.querySelectorAll('.item-row');
+            if (rows.length > 1) {
+                e.target.closest('.item-row').remove();
+                calcTotal();
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Deliveries — Arire Laundry{% endblock %}
+{% block page_title %}Pickup & Delivery{% endblock %}
+
+{% block content %}
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3" style="border-radius: 12px;">
+            <div class="d-flex align-items-center gap-3">
+                <div style="width:48px; height:48px; border-radius:10px; background:#fff3cd;
+                            display:flex; align-items:center; justify-content:center; font-size:1.4rem;">
+                    <i class="bi bi-box-seam" style="color:#856404;"></i>
+                </div>
+                <div>
+                    <p class="text-muted small mb-0">Awaiting Pickup</p>
+                    <h5 class="fw-bold mb-0">{{ not_picked }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3" style="border-radius: 12px;">
+            <div class="d-flex align-items-center gap-3">
+                <div style="width:48px; height:48px; border-radius:10px; background:#cfe2ff;
+                            display:flex; align-items:center; justify-content:center; font-size:1.4rem;">
+                    <i class="bi bi-truck" style="color:#084298;"></i>
+                </div>
+                <div>
+                    <p class="text-muted small mb-0">Out for Delivery</p>
+                    <h5 class="fw-bold mb-0">{{ out_for_delivery }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3" style="border-radius: 12px;">
+            <div class="d-flex align-items-center gap-3">
+                <div style="width:48px; height:48px; border-radius:10px; background:#d1e7dd;
+                            display:flex; align-items:center; justify-content:center; font-size:1.4rem;">
+                    <i class="bi bi-check-circle-fill" style="color:#0a3622;"></i>
+                </div>
+                <div>
+                    <p class="text-muted small mb-0">Delivered</p>
+                    <h5 class="fw-bold mb-0">{{ delivered }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Deliveries Table -->
+<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <div class="card-body p-0">
+        {% if deliveries %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Order Code</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Pickup</th>
+                        <th>Delivery</th>
+                        <th>Handled By</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in deliveries %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <a href="{{ url_for('orders.view', order_id=d.order_id) }}"
+                               class="fw-bold text-decoration-none">
+                                {{ d.order_code }}
+                            </a>
+                        </td>
+                        <td>{{ d.customer_name }}</td>
+                        <td>{{ d.customer_phone }}</td>
+                        <td>
+                            <span class="badge rounded-pill px-2
+                                bg-{{ 'success' if d.pickup_status == 'picked_up' else 'warning text-dark' }}">
+                                {{ d.pickup_status | replace('_', ' ') | title }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if d.delivery_status == 'delivered' %}
+                                <span class="badge rounded-pill px-2 bg-success">Delivered</span>
+                            {% elif d.delivery_status == 'out_for_delivery' %}
+                                <span class="badge rounded-pill px-2 bg-primary">Out for Delivery</span>
+                            {% else %}
+                                <span class="badge rounded-pill px-2 bg-secondary">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ d.handled_by_name or '—' }}</td>
+                        <td>
+                            <a href="{{ url_for('delivery.update', order_id=d.order_id) }}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil me-1"></i> Update
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-truck" style="font-size: 2.5rem;"></i>
+                <p class="mt-2">No delivery records yet. They appear automatically when orders are created.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

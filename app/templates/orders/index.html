@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Orders — Arire Laundry{% endblock %}
+{% block page_title %}Orders{% endblock %}
+
+{% block extra_css %}
+<style>
+    .badge-pending     { background: #fff3cd; color: #856404; }
+    .badge-in_progress { background: #cfe2ff; color: #084298; }
+    .badge-ready       { background: #d1e7dd; color: #0a3622; }
+    .badge-delivered   { background: #d4edda; color: #155724; }
+    .badge-cancelled   { background: #f8d7da; color: #842029; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-muted mb-0">All laundry orders</p>
+    <a href="{{ url_for('orders.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle-fill me-1"></i> New Order
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <div class="card-body p-0">
+        {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Order Code</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ o.order_code }}</strong></td>
+                        <td>{{ o.customer_name }}</td>
+                        <td>₦{{ "{:,.0f}".format(o.total_amount) }}</td>
+                        <td>
+                            <span class="badge rounded-pill px-2 badge-{{ o.status }}">
+                                {{ o.status | replace('_', ' ') | title }}
+                            </span>
+                        </td>
+                        <td>{{ o.created_at.strftime('%d %b %Y') }}</td>
+                        <td>
+                            <a href="{{ url_for('orders.view', order_id=o.id) }}"
+                               class="btn btn-sm btn-outline-info me-1" title="View">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <form action="{{ url_for('orders.delete', order_id=o.id) }}"
+                                  method="POST" class="d-inline"
+                                  onsubmit="return confirm('Delete order {{ o.order_code }}?')">
+                                <button class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-receipt" style="font-size: 2.5rem;"></i>
+                <p class="mt-2">No orders yet. <a href="{{ url_for('orders.create') }}">Create one now</a>.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

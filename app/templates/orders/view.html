@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% block title %}{{ order.order_code }} — Arire Laundry{% endblock %}
+{% block page_title %}Order Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .badge-pending     { background: #fff3cd; color: #856404; }
+    .badge-in_progress { background: #cfe2ff; color: #084298; }
+    .badge-ready       { background: #d1e7dd; color: #0a3622; }
+    .badge-delivered   { background: #d4edda; color: #155724; }
+    .badge-cancelled   { background: #f8d7da; color: #842029; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+    <!-- Order Summary -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-receipt me-2" style="color:#4fc3f7;"></i>Order Summary</h6>
+                <p class="mb-1"><strong>Code:</strong> {{ order.order_code }}</p>
+                <p class="mb-1"><strong>Customer:</strong> {{ order.customer_name }}</p>
+                <p class="mb-1"><strong>Phone:</strong> {{ order.customer_phone }}</p>
+                <p class="mb-1"><strong>Created by:</strong> {{ order.created_by_name }}</p>
+                <p class="mb-1"><strong>Date:</strong> {{ order.created_at.strftime('%d %b %Y') }}</p>
+                <p class="mb-3">
+                    <strong>Status:</strong>
+                    <span class="badge rounded-pill px-2 badge-{{ order.status }}">
+                        {{ order.status | replace('_', ' ') | title }}
+                    </span>
+                </p>
+                <p class="mb-3"><strong>Total:</strong> ₦{{ "{:,.0f}".format(order.total_amount) }}</p>
+
+                {% if order.notes %}
+                <div class="alert alert-light py-2 small">
+                    <i class="bi bi-info-circle me-1"></i> {{ order.notes }}
+                </div>
+                {% endif %}
+                <hr>
+<a href="{{ url_for('orders.invoice', order_id=order.id) }}"
+   class="btn btn-outline-info w-100" target="_blank">
+    <i class="bi bi-printer-fill me-1"></i> Print Invoice
+</a>
+
+                <!-- Update Status -->
+                <hr>
+                <p class="fw-semibold small mb-2">Update Status</p>
+                <form method="POST" action="{{ url_for('orders.update_status', order_id=order.id) }}">
+                    <div class="input-group input-group-sm">
+                        <select name="status" class="form-select">
+                            {% for s in ['pending', 'in_progress', 'ready', 'delivered', 'cancelled'] %}
+                                <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>
+                                    {{ s | replace('_', ' ') | title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-primary" type="submit">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Items -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-bag me-2" style="color:#4fc3f7;"></i>Items</h6>
+                <div class="table-responsive">
+                    <table class="table align-middle small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Item</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.item_name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>₦{{ "{:,.0f}".format(item.unit_price) }}</td>
+                                <td>₦{{ "{:,.0f}".format(item.subtotal) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="3" class="text-end">Total:</td>
+                                <td>₦{{ "{:,.0f}".format(order.total_amount) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payments -->
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">
+                        <i class="bi bi-cash-stack me-2" style="color:#4fc3f7;"></i>Payments
+                    </h6>
+                    <a href="{{ url_for('payments.add', order_id=order.id) }}"
+                       class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-plus me-1"></i> Record Payment
+                    </a>
+                </div>
+                {% if payments %}
+                <div class="table-responsive">
+                    <table class="table small align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in payments %}
+                            <tr>
+                                <td>₦{{ "{:,.0f}".format(p.amount_paid) }}</td>
+                                <td>{{ p.payment_method | title }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if p.payment_status == 'full' else 'warning text-dark' }}">
+                                        {{ p.payment_status | title }}
+                                    </span>
+                                </td>
+                                <td>{{ p.paid_at.strftime('%d %b %Y') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p class="text-muted small">No payment recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Delivery -->
+        {% if delivery %}
+        <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">
+                        <i class="bi bi-truck me-2" style="color:#4fc3f7;"></i>Delivery Info
+                    </h6>
+                    <a href="{{ url_for('delivery.update', order_id=order.id) }}"
+                       class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-pencil me-1"></i> Update
+                    </a>
+                </div>
+                <p class="mb-1 small"><strong>Pickup:</strong>
+                    <span class="badge bg-{{ 'success' if delivery.pickup_status == 'picked_up' else 'secondary' }}">
+                        {{ delivery.pickup_status | replace('_', ' ') | title }}
+                    </span>
+                </p>
+                <p class="mb-1 small"><strong>Delivery:</strong>
+                    <span class="badge bg-{{ 'success' if delivery.delivery_status == 'delivered' else 'warning text-dark' }}">
+                        {{ delivery.delivery_status | replace('_', ' ') | title }}
+                    </span>
+                </p>
+                {% if delivery.delivery_address %}
+                <p class="mb-0 small"><strong>Address:</strong> {{ delivery.delivery_address }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

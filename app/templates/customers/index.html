@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Customers — Arire Laundry{% endblock %}
+{% block page_title %}Customers{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-muted mb-0">All registered customers</p>
+    <a href="{{ url_for('customers.add') }}" class="btn btn-primary">
+        <i class="bi bi-person-plus-fill me-1"></i> Add Customer
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <div class="card-body p-0">
+        {% if customers %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Full Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Orders</th>
+                        <th>Date Added</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in customers %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ c.full_name }}</strong></td>
+                        <td>{{ c.phone }}</td>
+                        <td>{{ c.email or '—' }}</td>
+                        <td>
+                            <span class="badge bg-primary rounded-pill">{{ c.total_orders }}</span>
+                        </td>
+                        <td>{{ c.created_at.strftime('%d %b %Y') }}</td>
+                        <td>
+                            <a href="{{ url_for('customers.view', customer_id=c.id) }}"
+                               class="btn btn-sm btn-outline-info me-1" title="View">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ url_for('customers.edit', customer_id=c.id) }}"
+                               class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form action="{{ url_for('customers.delete', customer_id=c.id) }}"
+                                  method="POST" class="d-inline"
+                                  onsubmit="return confirm('Delete {{ c.full_name }}? This cannot be undone.')">
+                                <button class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-people" style="font-size: 2.5rem;"></i>
+                <p class="mt-2">No customers yet. <a href="{{ url_for('customers.add') }}">Add one now</a>.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

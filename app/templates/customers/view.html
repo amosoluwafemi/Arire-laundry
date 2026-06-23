@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}{{ customer.full_name }} — Arire Laundry{% endblock %}
+{% block page_title %}Customer Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+    <!-- Customer Info -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+            <div class="card-body p-4 text-center">
+                <div class="mb-3" style="font-size: 3rem; color: #4fc3f7;">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+                <h5 class="fw-bold">{{ customer.full_name }}</h5>
+                <p class="text-muted small mb-1"><i class="bi bi-telephone me-1"></i>{{ customer.phone }}</p>
+                <p class="text-muted small mb-1"><i class="bi bi-envelope me-1"></i>{{ customer.email or 'N/A' }}</p>
+                <p class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ customer.address or 'N/A' }}</p>
+                <hr>
+                <a href="{{ url_for('customers.edit', customer_id=customer.id) }}"
+                   class="btn btn-outline-warning btn-sm w-100">
+                    <i class="bi bi-pencil me-1"></i> Edit Customer
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order History -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-receipt me-2" style="color:#4fc3f7;"></i>Order History</h6>
+                {% if orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order Code</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for o in orders %}
+                            <tr>
+                                <td><strong>{{ o.order_code }}</strong></td>
+                                <td>₦{{ "{:,.0f}".format(o.total_amount) }}</td>
+                                <td>
+                                    <span class="badge rounded-pill px-2 badge-{{ o.status }}">
+                                        {{ o.status | replace('_', ' ') | title }}
+                                    </span>
+                                </td>
+                                <td>{{ o.created_at.strftime('%d %b %Y') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p class="text-muted small">This customer has no orders yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice {{ order.order_code }} — Arire Laundry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .invoice-wrapper {
+            max-width: 750px;
+            margin: 30px auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        .invoice-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            padding: 35px 40px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .invoice-header .brand h4 {
+            color: #4fc3f7;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .invoice-header .brand p {
+            color: #a0aec0;
+            font-size: 0.8rem;
+            margin: 4px 0 0;
+        }
+
+        .invoice-header .invoice-meta {
+            text-align: right;
+        }
+
+        .invoice-header .invoice-meta h5 {
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin: 0;
+            font-size: 1rem;
+            color: #4fc3f7;
+        }
+
+        .invoice-header .invoice-meta p {
+            font-size: 0.8rem;
+            color: #a0aec0;
+            margin: 4px 0 0;
+        }
+
+        /* BODY */
+        .invoice-body { padding: 35px 40px; }
+
+        /* PARTIES */
+        .parties { display: flex; justify-content: space-between; margin-bottom: 30px; }
+
+        .party-box h6 {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+
+        .party-box p {
+            font-size: 0.88rem;
+            margin: 2px 0;
+            color: #2d3748;
+        }
+
+        .party-box .name { font-weight: 700; font-size: 1rem; }
+
+        /* STATUS BADGE */
+        .status-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 12px 18px;
+            margin-bottom: 25px;
+            font-size: 0.85rem;
+        }
+
+        /* ITEMS TABLE */
+        .items-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+
+        .items-table thead tr {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        .items-table thead th {
+            padding: 10px 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .items-table tbody tr { border-bottom: 1px solid #e2e8f0; }
+
+        .items-table tbody td {
+            padding: 11px 14px;
+            font-size: 0.88rem;
+            color: #2d3748;
+        }
+
+        .items-table tbody tr:nth-child(even) { background: #f7fafc; }
+
+        /* TOTALS */
+        .totals-box {
+            margin-left: auto;
+            width: 280px;
+            margin-bottom: 25px;
+        }
+
+        .totals-box .totals-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 0.88rem;
+            border-bottom: 1px solid #e2e8f0;
+            color: #4a5568;
+        }
+
+        .totals-box .totals-row.grand-total {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1a1a2e;
+            border-bottom: none;
+            padding-top: 12px;
+        }
+
+        .totals-box .totals-row.balance {
+            color: #e53e3e;
+            font-weight: 600;
+        }
+
+        .totals-box .totals-row.paid { color: #38a169; font-weight: 600; }
+
+        /* NOTES */
+        .notes-box {
+            background: #f7fafc;
+            border-left: 4px solid #4fc3f7;
+            border-radius: 6px;
+            padding: 12px 16px;
+            font-size: 0.85rem;
+            color: #4a5568;
+            margin-bottom: 25px;
+        }
+
+        /* FOOTER */
+        .invoice-footer {
+            background: #f7fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 18px 40px;
+            text-align: center;
+            font-size: 0.78rem;
+            color: #718096;
+        }
+
+        /* PRINT BUTTON BAR */
+        .print-bar {
+            max-width: 750px;
+            margin: 0 auto 15px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 0 5px;
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            body { background: white; }
+            .print-bar { display: none !important; }
+            .invoice-wrapper {
+                box-shadow: none;
+                border-radius: 0;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ACTION BAR (hidden on print) -->
+<div class="print-bar">
+    <a href="{{ url_for('orders.view', order_id=order.id) }}"
+       class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Back to Order
+    </a>
+    <button onclick="window.print()" class="btn btn-sm btn-primary">
+        <i class="bi bi-printer-fill me-1"></i> Print Invoice
+    </button>
+</div>
+
+<!-- INVOICE -->
+<div class="invoice-wrapper">
+
+    <!-- HEADER -->
+    <div class="invoice-header">
+        <div class="brand">
+            <h4><i class="bi bi-bag-check-fill me-2"></i>Arire Laundry Services</h4>
+            <p>Professional Laundry & Dry Cleaning</p>
+        </div>
+        <div class="invoice-meta">
+            <h5>INVOICE</h5>
+            <p># {{ order.order_code }}</p>
+            <p>{{ order.created_at.strftime('%d %B, %Y') }}</p>
+        </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="invoice-body">
+
+        <!-- PARTIES -->
+        <div class="parties">
+            <div class="party-box">
+                <h6>Billed To</h6>
+                <p class="name">{{ order.customer_name }}</p>
+                <p><i class="bi bi-telephone me-1"></i>{{ order.customer_phone }}</p>
+                {% if order.customer_email %}
+                <p><i class="bi bi-envelope me-1"></i>{{ order.customer_email }}</p>
+                {% endif %}
+                {% if order.customer_address %}
+                <p><i class="bi bi-geo-alt me-1"></i>{{ order.customer_address }}</p>
+                {% endif %}
+            </div>
+            <div class="party-box text-end">
+                <h6>Order Info</h6>
+                <p><strong>Prepared by:</strong> {{ order.created_by_name }}</p>
+                <p><strong>Date:</strong> {{ order.created_at.strftime('%d %b %Y') }}</p>
+                <p>
+                    <strong>Status:</strong>
+                    <span style="
+                        background: {% if order.status == 'delivered' %}#d4edda{% elif order.status == 'cancelled' %}#f8d7da{% else %}#fff3cd{% endif %};
+                        color: {% if order.status == 'delivered' %}#155724{% elif order.status == 'cancelled' %}#842029{% else %}#856404{% endif %};
+                        padding: 2px 10px;
+                        border-radius: 20px;
+                        font-size: 0.78rem;
+                        font-weight: 600;
+                    ">
+                        {{ order.status | replace('_', ' ') | title }}
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        <!-- ITEMS TABLE -->
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Item Description</th>
+                    <th class="text-center">Qty</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ item.item_name }}</td>
+                    <td class="text-center">{{ item.quantity }}</td>
+                    <td class="text-end">₦{{ "{:,.0f}".format(item.unit_price) }}</td>
+                    <td class="text-end">₦{{ "{:,.0f}".format(item.subtotal) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- TOTALS -->
+        <div class="totals-box">
+            <div class="totals-row">
+                <span>Subtotal</span>
+                <span>₦{{ "{:,.0f}".format(order.total_amount) }}</span>
+            </div>
+            <div class="totals-row paid">
+                <span>Amount Paid</span>
+                <span>₦{{ "{:,.0f}".format(total_paid) }}</span>
+            </div>
+            <div class="totals-row balance">
+                <span>Balance Due</span>
+                <span>₦{{ "{:,.0f}".format(balance) }}</span>
+            </div>
+            <div class="totals-row grand-total">
+                <span>Total</span>
+                <span>₦{{ "{:,.0f}".format(order.total_amount) }}</span>
+            </div>
+        </div>
+
+        <!-- NOTES -->
+        {% if order.notes %}
+        <div class="notes-box">
+            <strong>Notes:</strong> {{ order.notes }}
+        </div>
+        {% endif %}
+
+        <!-- THANK YOU -->
+        <div class="text-center" style="color:#718096; font-size:0.85rem; margin-top: 10px;">
+            <i class="bi bi-heart-fill me-1" style="color:#4fc3f7;"></i>
+            Thank you for choosing Arire Laundry Services!
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="invoice-footer">
+        This invoice was generated by Arire Laundry Management System &nbsp;|&nbsp;
+        {{ order.created_at.strftime('%Y') }} &copy; Arire Laundry Services
+    </div>
+
+</div>
+
+</body>
+</html>
